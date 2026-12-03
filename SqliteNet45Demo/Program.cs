@@ -16,9 +16,12 @@ namespace SqliteNet45Demo
     ///     详见 README 的「部署与分发注意事项」。
     ///
     /// 演示流程（每一步都带自检，全部通过时进程退出码为 0）：
-    ///   1. 建表；2. 单条新增；3. 批量新增（事务）；4. 查询（全部/条件/分页/聚合）；
-    ///   5. 单条修改；6. 批量修改；7. 单条删除；8. 批量删除；
-    ///   9. 事务回滚；10. 参数化防注入；11. 清理与收尾。
+    ///   基础段 1~11：建表、单条/批量新增、查询（全部/条件/分页/聚合）、
+    ///   单条/批量修改、单条/批量删除、事务回滚、参数化防注入、清理；
+    ///   进阶段 12~22（见 AdvancedDemos）：数据类型、主键与自增、索引、
+    ///   外键与约束、视图、触发器、内置函数、自定义函数、CTE 与窗口函数、
+    ///   字符串与编码、收尾检查。
+    /// 全程从 0 开始：删旧库 -> 打开连接自动建库文件 -> 建表 -> 一路操作到底。
     /// </summary>
     internal static class Program
     {
@@ -58,6 +61,10 @@ namespace SqliteNet45Demo
                     DemoSqlInjectionDefense(repository);
                     DemoCleanup(repository);
                 }
+
+                // 进阶段（12~22）：数据类型、索引、视图、触发器、函数、编码等，
+                // 使用独立连接在同一数据库文件上继续演示。
+                AdvancedDemos.RunAll(databasePath);
             }
             catch (Exception ex)
             {
@@ -323,7 +330,7 @@ namespace SqliteNet45Demo
         // 辅助方法
         // ---------------------------------------------------------------
 
-        private static void PrintSection(string title)
+        internal static void PrintSection(string title)
         {
             Console.WriteLine();
             Console.WriteLine(title);
@@ -331,7 +338,7 @@ namespace SqliteNet45Demo
         }
 
         /// <summary>自检断言：通过打印 [通过]，失败打印 [失败] 并累加失败计数。</summary>
-        private static void Check(bool condition, string description)
+        internal static void Check(bool condition, string description)
         {
             if (condition)
             {
