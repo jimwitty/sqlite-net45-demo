@@ -1,0 +1,16 @@
+# NuGet 还原产物（由 packages.config 还原，不入库）
+packages/
+
+# 编译输出
+bin/
+obj/
+
+# 演示运行生成的数据库文件
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# VS2013 用户级文件
+*.suo
+*.user
