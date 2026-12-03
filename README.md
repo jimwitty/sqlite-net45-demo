@@ -61,6 +61,7 @@ SQLite 的新增、修改、删除、查询及批量操作。工程为 VS2013 �
 | 20 | CTE 递归查询（组织树路径）+ 窗口函数分组排名 | `Demo20CteAndWindowFunctions` |
 | 21 | 字符串与编码：数据库编码、length 语义、NOCASE 边界、码点序与自定义拼音排序 | `Demo21StringEncoding` |
 | 22 | 收尾检查：integrity_check、对象清单、文件大小 | `Demo22FinalChecks` |
+| 23 | ORM 操作（PetaPoco）：实体映射、Insert/Update/Delete、分页、Sql.Builder、事务批量、IN 列表 | `OrmDemos.RunAll` |
 
 连接设置（WAL 日志模式、外键开关、同步级别）在 `UserRepository` 构造函数中，
 每项都有注释说明取舍理由。
@@ -293,7 +294,21 @@ SQLite 侧要点：
 - SQL 脚本文件建议存 UTF-8（无 BOM 最稳妥）；数据库文件本身无 BOM 概念。
 - BLOB 列存原始字节，不参与任何编码转换，适合存图片、加密数据等。
 
-## 11. 没有存储过程，怎么办
+## 11. ORM：用 PetaPoco 操作 SQLite（演示 23）
+
+ORM（Object-Relational Mapping，对象关系映射）把「表和行」与「类和对象」自动对应：程序员操作对象，框架负责生成 SQL、绑定参数、把结果集填回对象，省去手写 ADO.NET 时开命令、绑参数、读 DataReader、逐列赋值三类样板代码。
+
+本演示选用 **PetaPoco**（5.1.306），一个「微型 ORM」：只做映射与 SQL 构建，不做变更追踪、不翻译 LINQ，SQL 仍由程序员书写，复杂查询不受框架束缚。它以单个 .cs 源文件形式分发（`SqliteNet45Demo/Models/PetaPoco.cs`，Apache-2.0 协议，文件头保留版权声明），其官方 NuGet 包本身即源码包；该版源码经实测可在 C# 5.0 / .NET Framework 4.5 下编译，故直接随工程分发、不走 NuGet 还原。
+
+连接方式：把现成的 `SQLiteConnection` 交给 `new Database(connection)`，PetaPoco 按连接类型自动识别 SQLite 提供程序，无需在 App.config 注册 DbProviderFactory。
+
+实体映射用特性声明：`[TableName]` 表名、`[PrimaryKey("Id", AutoIncrement = true)]` 主键与自增回填、`[Column("Name")]` 属性名与列名对齐、`[ResultColumn]` 只从查询结果填充的计算列、`[Ignore]` 不参与映射的纯程序属性。ORM 不负责建表，表结构仍由 SQL 定义。
+
+演示覆盖：`Insert`（回填自增 Id）、`Fetch/Query/Single/SingleOrDefault/Exists` 查询、`Update` 全字段与指定列、`Page` 分页（一次返回数据与总条数/总页数）、`Sql.Builder` 动态条件（参数自动绑定，防注入不丢）、事务内批量插入 1000 条并与演示 3 的原生 ADO.NET 耗时对照（ORM 的开销在映射与 SQL 生成）、`Execute` 原生 SQL 批量修改、集合参数自动展开 `IN (@0)` 列表、`Delete<T>` 按条件批量删除、`DateTime` 属性与 TEXT 列的无损往返。
+
+与手写 ADO.NET 的取舍：ORM 显著减少样板代码、映射错误更少；代价是每行多一层映射开销，且生成 SQL 的细节不如手写可控。经验法则：常规增删改查用 ORM 提效，性能敏感的批量路径与复杂查询保留手写 SQL（PetaPoco 的 `Execute/Query` 可直接跑原生 SQL，两者可混用）。
+
+## 12. 没有存储过程，怎么办
 
 SQLite 引擎**不支持存储过程**（无 CREATE PROCEDURE）。替代组合：
 
@@ -308,7 +323,7 @@ SQLite 引擎**不支持存储过程**（无 CREATE PROCEDURE）。替代组合�
 把业务逻辑放在应用层还有个好处：可调试、可单测、可版本管理，
 这也是 SQLite 官方推荐的用法（引擎保持精简，逻辑归应用）。
 
-## 12. 与 MySQL / SQL Server 的主要差异速览
+## 13. 与 MySQL / SQL Server 的主要差异速览
 
 | 方面 | SQLite | MySQL / SQL Server |
 |---|---|---|
@@ -321,7 +336,7 @@ SQLite 引擎**不支持存储过程**（无 CREATE PROCEDURE）。替代组合�
 | 分页 | LIMIT n OFFSET m | LIMIT / OFFSET FETCH |
 | 适用 | 桌面/移动应用、嵌入式、单机工具、测试 | 多用户服务端、跨机共享数据 |
 
-## 13. 常用 PRAGMA 速查
+## 14. 常用 PRAGMA 速查
 
 | PRAGMA | 用途 |
 |---|---|

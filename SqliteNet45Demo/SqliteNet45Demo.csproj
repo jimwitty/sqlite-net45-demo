@@ -42,6 +42,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
     <Reference Include="System.Data.SQLite">
@@ -52,6 +53,8 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="AdvancedDemos.cs" />
+    <Compile Include="OrmDemos.cs" />
+    <Compile Include="Models\PetaPoco.cs" />
     <Compile Include="User.cs" />
     <Compile Include="UserRepository.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

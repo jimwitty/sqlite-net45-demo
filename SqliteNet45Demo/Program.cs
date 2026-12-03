@@ -19,6 +19,7 @@ namespace SqliteNet45Demo
     ///   基础段 1~11：建表、单条/批量新增、查询（全部/条件/分页/聚合）、
     ///   单条/批量修改、单条/批量删除、事务回滚、参数化防注入、清理；
     ///   进阶段 12~22（见 AdvancedDemos）：数据类型、主键与自增、索引、
+    ///   ORM 段 23（见 OrmDemos）：PetaPoco 微型 ORM 的增删改查、分页与批量。
     ///   外键与约束、视图、触发器、内置函数、自定义函数、CTE 与窗口函数、
     ///   字符串与编码、收尾检查。
     /// 全程从 0 开始：删旧库 -> 打开连接自动建库文件 -> 建表 -> 一路操作到底。
@@ -65,6 +66,7 @@ namespace SqliteNet45Demo
                 // 进阶段（12~22）：数据类型、索引、视图、触发器、函数、编码等，
                 // 使用独立连接在同一数据库文件上继续演示。
                 AdvancedDemos.RunAll(databasePath);
+                OrmDemos.RunAll(databasePath);
             }
             catch (Exception ex)
             {
